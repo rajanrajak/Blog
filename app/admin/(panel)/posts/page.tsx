@@ -46,6 +46,7 @@ export default async function AdminPostsPage() {
                 <tr className="text-left">
                   <th className="px-4 py-3 font-semibold text-gray-700">Title</th>
                   <th className="px-4 py-3 font-semibold text-gray-700">Category</th>
+                  <th className="px-4 py-3 font-semibold text-gray-700">Author</th>
                   <th className="px-4 py-3 font-semibold text-gray-700">Status</th>
                   <th className="px-4 py-3 font-semibold text-gray-700">Updated</th>
                   <th className="px-4 py-3 text-right font-semibold text-gray-700">
@@ -58,6 +59,7 @@ export default async function AdminPostsPage() {
                   <tr key={post.id}>
                     <td className="px-4 py-3 font-medium text-gray-900">{post.title}</td>
                     <td className="px-4 py-3 text-gray-600">{post.category.title}</td>
+                    <td className="px-4 py-3 text-gray-600">{post.author.name}</td>
                     <td className="px-4 py-3">
                       <span
                         className={`rounded-full px-2 py-1 text-xs font-medium ${

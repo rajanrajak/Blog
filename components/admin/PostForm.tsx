@@ -9,8 +9,14 @@ interface CategoryOption {
   title: string;
 }
 
+interface AuthorOption {
+  id: number;
+  name: string;
+}
+
 interface PostFormProps {
   categories: CategoryOption[];
+  authors: AuthorOption[];
   post?: {
     id: number;
     title: string;
@@ -19,6 +25,7 @@ interface PostFormProps {
     content: string;
     image: string;
     categoryId: number;
+    authorId: number;
     published: boolean;
   };
 }
@@ -30,7 +37,7 @@ function FieldError({ errors }: { errors?: string[] }) {
   return <p className="mt-1 text-sm text-red-600">{errors[0]}</p>;
 }
 
-export default function PostForm({ categories, post }: PostFormProps) {
+export default function PostForm({ categories, authors, post }: PostFormProps) {
   const action = post
     ? updatePostAction.bind(null, post.id)
     : createPostAction;
@@ -92,6 +99,26 @@ export default function PostForm({ categories, post }: PostFormProps) {
             ))}
           </select>
           <FieldError errors={state.fieldErrors?.categoryId} />
+        </div>
+
+        <div>
+          <label htmlFor="authorId" className="block text-sm font-medium text-gray-700">
+            Author
+          </label>
+          <select
+            id="authorId"
+            name="authorId"
+            defaultValue={post?.authorId}
+            required
+            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          >
+            {authors.map((author) => (
+              <option key={author.id} value={author.id}>
+                {author.name}
+              </option>
+            ))}
+          </select>
+          <FieldError errors={state.fieldErrors?.authorId} />
         </div>
 
         <div className="sm:col-span-2">

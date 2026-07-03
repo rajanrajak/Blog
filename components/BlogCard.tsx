@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import PostFooter from "@/components/PostFooter";
 import type { PostWithCategory } from "@/types";
 
 interface BlogCardProps {
@@ -39,18 +40,13 @@ export default function BlogCard({ post }: BlogCardProps) {
         <p className="mt-2 flex-1 text-sm leading-relaxed text-gray-600">
           {post.description}
         </p>
-        <Link
-          href={`/blog/${post.slug}`}
-          className="mt-4 inline-flex w-fit items-center text-sm font-medium text-indigo-600 transition hover:text-indigo-800"
-        >
-          Read More
-          <span
-            aria-hidden="true"
-            className="ml-1 transition group-hover:translate-x-1"
-          >
-            &rarr;
-          </span>
-        </Link>
+        <div className="mt-5">
+          <PostFooter
+            author={post.author}
+            date={post.createdAt}
+            href={`/blog/${post.slug}`}
+          />
+        </div>
       </div>
     </article>
   );

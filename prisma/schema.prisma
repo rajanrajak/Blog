@@ -18,6 +18,17 @@ model Category {
   prompts     Prompt[]
 }
 
+model Author {
+  id        Int      @id @default(autoincrement())
+  name      String
+  slug      String   @unique
+  bio       String?
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  posts     Post[]
+}
+
 model Post {
   id          Int      @id @default(autoincrement())
   title       String
@@ -30,8 +41,11 @@ model Post {
   updatedAt   DateTime @updatedAt
   categoryId  Int
   category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  authorId    Int
+  author      Author   @relation(fields: [authorId], references: [id], onDelete: Restrict)
 
   @@index([categoryId])
+  @@index([authorId])
   @@index([published])
   @@index([createdAt])
 }

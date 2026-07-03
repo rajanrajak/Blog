@@ -26,6 +26,7 @@ export async function createPostAction(
     content: formData.get("content"),
     image: formData.get("image"),
     categoryId: formData.get("categoryId"),
+    authorId: formData.get("authorId"),
     published: formData.get("published") === "on",
   });
 
@@ -57,6 +58,7 @@ export async function updatePostAction(
     content: formData.get("content"),
     image: formData.get("image"),
     categoryId: formData.get("categoryId"),
+    authorId: formData.get("authorId"),
     published: formData.get("published") === "on",
   });
 

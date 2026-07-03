@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PostForm from "@/components/admin/PostForm";
-import { getCategoriesForSelect, getPostByIdAdmin } from "@/lib/queries";
+import {
+  getAuthorsForSelect,
+  getCategoriesForSelect,
+  getPostByIdAdmin,
+} from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -23,9 +27,10 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
 
   if (Number.isNaN(postId)) notFound();
 
-  const [post, categories] = await Promise.all([
+  const [post, categories, authors] = await Promise.all([
     getPostByIdAdmin(postId),
     getCategoriesForSelect(),
+    getAuthorsForSelect(),
   ]);
 
   if (!post) notFound();
@@ -39,7 +44,7 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
         </p>
       </div>
       <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-        <PostForm categories={categories} post={post} />
+        <PostForm categories={categories} authors={authors} post={post} />
       </div>
     </div>
   );
