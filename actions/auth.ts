@@ -45,5 +45,5 @@ export async function loginAction(
 export async function logoutAction() {
   const cookieStore = await cookies();
   cookieStore.delete(ADMIN_SESSION_COOKIE);
-  redirect("/admin/login");
+  redirect("/admin");
 }

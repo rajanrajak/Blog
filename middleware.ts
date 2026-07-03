@@ -7,16 +7,19 @@ export function middleware(request: NextRequest) {
   const session = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
   const isAuthenticated = session === ADMIN_SESSION_VALUE;
 
-  if (pathname === "/admin/login") {
+  if (pathname === "/admin" || pathname === "/admin/login") {
     if (isAuthenticated) {
       return NextResponse.redirect(new URL("/admin/dashboard", request.url));
+    }
+    if (pathname === "/admin/login") {
+      return NextResponse.redirect(new URL("/admin", request.url));
     }
     return NextResponse.next();
   }
 
   if (pathname.startsWith("/admin")) {
     if (!isAuthenticated) {
-      return NextResponse.redirect(new URL("/admin/login", request.url));
+      return NextResponse.redirect(new URL("/admin", request.url));
     }
   }
 
@@ -24,5 +27,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin", "/admin/:path*"],
 };

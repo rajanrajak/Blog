@@ -8,14 +8,12 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/blog", label: "Blog" },
   { href: "/categories", label: "Categories" },
+  { href: "/tags", label: "Tags" },
   { href: "/authors", label: "Authors" },
 ];
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
-  if (href === "/admin") {
-    return pathname === "/admin" || pathname.startsWith("/admin/");
-  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -51,17 +49,6 @@ export default function Navbar() {
         })}
 
         <WorkspaceDropdown />
-
-        <Link
-          href="/admin/login"
-          className={`ml-auto whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition ${
-            isActive(pathname, "/admin")
-              ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300"
-              : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
-          }`}
-        >
-          Admin
-        </Link>
       </div>
     </nav>
   );
