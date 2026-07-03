@@ -29,7 +29,7 @@ export async function getPublishedPosts(options?: {
   const [posts, total] = await Promise.all([
     prisma.post.findMany({
       where,
-      include: { category: true },
+      include: { category: true, author: true },
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * POSTS_PER_PAGE,
       take: POSTS_PER_PAGE,
@@ -48,7 +48,7 @@ export async function getPublishedPosts(options?: {
 export async function getLatestPosts(limit = 6) {
   return prisma.post.findMany({
     where: publishedPostFilter,
-    include: { category: true },
+    include: { category: true, author: true },
     orderBy: { createdAt: "desc" },
     take: limit,
   });
@@ -57,7 +57,7 @@ export async function getLatestPosts(limit = 6) {
 export async function getFeaturedPosts(limit = 3) {
   return prisma.post.findMany({
     where: publishedPostFilter,
-    include: { category: true },
+    include: { category: true, author: true },
     orderBy: { createdAt: "desc" },
     skip: 6,
     take: limit,
@@ -67,7 +67,7 @@ export async function getFeaturedPosts(limit = 3) {
 export async function getPostBySlug(slug: string) {
   return prisma.post.findFirst({
     where: { slug, published: true },
-    include: { category: true },
+    include: { category: true, author: true },
   });
 }
 
@@ -82,7 +82,7 @@ export async function getRelatedPosts(
       categoryId,
       id: { not: excludeId },
     },
-    include: { category: true },
+    include: { category: true, author: true },
     orderBy: { createdAt: "desc" },
     take: limit,
   });
@@ -115,7 +115,7 @@ export async function getPostsByCategorySlug(slug: string, page = 1) {
   const [posts, total] = await Promise.all([
     prisma.post.findMany({
       where,
-      include: { category: true },
+      include: { category: true, author: true },
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * POSTS_PER_PAGE,
       take: POSTS_PER_PAGE,
@@ -151,7 +151,7 @@ export async function getAdminStats() {
       prisma.category.count(),
       prisma.post.count({ where: { published: true } }),
       prisma.post.findMany({
-        include: { category: true },
+        include: { category: true, author: true },
         orderBy: { createdAt: "desc" },
         take: 5,
       }),
@@ -162,7 +162,7 @@ export async function getAdminStats() {
 
 export async function getAllPostsAdmin() {
   return prisma.post.findMany({
-    include: { category: true },
+    include: { category: true, author: true },
     orderBy: { createdAt: "desc" },
   });
 }
@@ -170,7 +170,7 @@ export async function getAllPostsAdmin() {
 export async function getPostByIdAdmin(id: number) {
   return prisma.post.findUnique({
     where: { id },
-    include: { category: true },
+    include: { category: true, author: true },
   });
 }
 
@@ -193,6 +193,67 @@ export async function getCategoriesForSelect() {
     select: { id: true, title: true },
     orderBy: { title: "asc" },
   });
+}
+
+export async function getAuthorsForSelect() {
+  return prisma.author.findMany({
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  });
+}
+
+export async function getAllAuthors() {
+  return prisma.author.findMany({
+    include: {
+      _count: { select: { posts: { where: publishedPostFilter } } },
+      posts: {
+        where: publishedPostFilter,
+        select: {
+          title: true,
+          slug: true,
+          createdAt: true,
+          category: { select: { title: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 3,
+      },
+    },
+    orderBy: { name: "asc" },
+  });
+}
+
+export async function getAuthorBySlug(slug: string) {
+  return prisma.author.findUnique({
+    where: { slug },
+    include: {
+      _count: { select: { posts: { where: publishedPostFilter } } },
+    },
+  });
+}
+
+export async function getPostsByAuthorSlug(slug: string, page = 1) {
+  const where: Prisma.PostWhereInput = {
+    published: true,
+    author: { slug },
+  };
+
+  const [posts, total] = await Promise.all([
+    prisma.post.findMany({
+      where,
+      include: { category: true, author: true },
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * POSTS_PER_PAGE,
+      take: POSTS_PER_PAGE,
+    }),
+    prisma.post.count({ where }),
+  ]);
+
+  return {
+    posts,
+    total,
+    totalPages: Math.ceil(total / POSTS_PER_PAGE),
+    page,
+  };
 }
 
 // ─── Prompt queries ───────────────────────────────────────────────

@@ -1,4 +1,5 @@
 import { PrismaClient, AIPlatform } from "@prisma/client";
+import { authors } from "../data/authors";
 import { categories } from "../data/categories";
 import { posts } from "../data/posts";
 
@@ -64,9 +65,11 @@ async function main() {
 
   await prisma.prompt.deleteMany();
   await prisma.post.deleteMany();
+  await prisma.author.deleteMany();
   await prisma.category.deleteMany();
 
   const categoryMap = new Map<string, number>();
+  const authorMap = new Map<string, number>();
 
   for (const category of categories) {
     const created = await prisma.category.create({
@@ -79,9 +82,23 @@ async function main() {
     categoryMap.set(category.slug, created.id);
   }
 
-  for (const post of posts) {
+  for (const author of authors) {
+    const created = await prisma.author.create({
+      data: {
+        name: author.name,
+        slug: author.slug,
+        bio: author.bio,
+        image: author.image,
+      },
+    });
+    authorMap.set(author.slug, created.id);
+  }
+
+  for (const [index, post] of posts.entries()) {
     const categoryId = categoryMap.get(post.category);
-    if (!categoryId) continue;
+    const author = authors[index % authors.length];
+    const authorId = authorMap.get(author.slug);
+    if (!categoryId || !authorId) continue;
 
     await prisma.post.create({
       data: {
@@ -92,6 +109,7 @@ async function main() {
         image: post.image,
         published: true,
         categoryId,
+        authorId,
       },
     });
   }
@@ -114,7 +132,7 @@ async function main() {
   }
 
   console.log(
-    `Seeded ${categories.length} categories, ${posts.length} posts, and ${samplePrompts.length} prompts.`,
+    `Seeded ${categories.length} categories, ${authors.length} authors, ${posts.length} posts, and ${samplePrompts.length} prompts.`,
   );
 }
 

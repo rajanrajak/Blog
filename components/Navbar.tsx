@@ -8,6 +8,7 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/blog", label: "Blog" },
   { href: "/categories", label: "Categories" },
+  { href: "/authors", label: "Authors" },
 ];
 
 function isActive(pathname: string, href: string): boolean {

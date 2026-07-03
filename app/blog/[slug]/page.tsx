@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AuthorInfo from "@/components/AuthorInfo";
 import BlogCard from "@/components/BlogCard";
 import { getPostBySlug, getRelatedPosts } from "@/lib/queries";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
@@ -72,14 +73,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           {post.title}
         </h1>
         <p className="mt-4 text-lg text-gray-600">{post.description}</p>
-        <p className="mt-3 text-sm text-gray-500">
-          Published on{" "}
-          {new Date(post.createdAt).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          })}
-        </p>
+        <div className="mt-5 rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
+          <AuthorInfo author={post.author} date={post.createdAt} size="md" />
+        </div>
       </header>
 
       <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl shadow-md">

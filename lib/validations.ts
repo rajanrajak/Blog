@@ -28,6 +28,7 @@ export const postSchema = z.object({
   content: z.string().min(20, "Content must be at least 20 characters."),
   image: z.string().url("Please enter a valid image URL."),
   categoryId: z.coerce.number().int().positive("Please select a category."),
+  authorId: z.coerce.number().int().positive("Please select an author."),
   published: z.coerce.boolean(),
 });
 
