@@ -22,14 +22,16 @@ export default async function NewPostPage() {
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Add Post</h1>
           <p className="mt-2 text-gray-600">
-            Create categories and seed authors before adding posts.
+            {categories.length === 0
+              ? "Create a category first before adding posts."
+              : "Create an author first before adding posts."}
           </p>
         </div>
         <Link
-          href="/admin/categories/new"
+          href={categories.length === 0 ? "/admin/categories/new" : "/admin/authors/new"}
           className="inline-flex rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
         >
-          Create Category
+          {categories.length === 0 ? "Create Category" : "Create Author"}
         </Link>
       </div>
     );

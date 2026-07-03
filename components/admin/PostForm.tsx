@@ -118,6 +118,11 @@ export default function PostForm({ categories, authors, post }: PostFormProps) {
               </option>
             ))}
           </select>
+          <p className="mt-1 text-xs text-gray-500">
+            <a href="/admin/authors/new" className="font-medium text-indigo-600 hover:text-indigo-800">
+              + Create new author
+            </a>
+          </p>
           <FieldError errors={state.fieldErrors?.authorId} />
         </div>
 

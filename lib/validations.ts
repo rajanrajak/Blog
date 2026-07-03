@@ -32,9 +32,27 @@ export const postSchema = z.object({
   published: z.coerce.boolean(),
 });
 
+export const authorSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters."),
+  slug: z
+    .string()
+    .min(2, "Slug must be at least 2 characters.")
+    .regex(slugRegex, "Slug must be lowercase with hyphens only."),
+  bio: z.string().optional(),
+  image: z
+    .string()
+    .optional()
+    .refine(
+      (val) => !val?.trim() || z.string().url().safeParse(val.trim()).success,
+      "Please enter a valid image URL.",
+    ),
+  active: z.coerce.boolean(),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
 export type PostInput = z.infer<typeof postSchema>;
+export type AuthorInput = z.infer<typeof authorSchema>;
 
 export const promptWorkspaceSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters."),

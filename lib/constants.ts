@@ -5,4 +5,5 @@ export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const POSTS_PER_PAGE = 9;
+export const AUTHORS_PER_PAGE = 9;
 export const PROMPTS_PER_PAGE = 12;

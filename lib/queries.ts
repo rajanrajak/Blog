@@ -1,6 +1,6 @@
 import { Prisma, AIPlatform } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { POSTS_PER_PAGE, PROMPTS_PER_PAGE } from "@/lib/constants";
+import { POSTS_PER_PAGE, PROMPTS_PER_PAGE, AUTHORS_PER_PAGE } from "@/lib/constants";
 
 const publishedPostFilter: Prisma.PostWhereInput = { published: true };
 
@@ -202,29 +202,62 @@ export async function getAuthorsForSelect() {
   });
 }
 
-export async function getAllAuthors() {
+export async function getAllAuthorsAdmin() {
   return prisma.author.findMany({
-    include: {
-      _count: { select: { posts: { where: publishedPostFilter } } },
-      posts: {
-        where: publishedPostFilter,
-        select: {
-          title: true,
-          slug: true,
-          createdAt: true,
-          category: { select: { title: true } },
-        },
-        orderBy: { createdAt: "desc" },
-        take: 3,
-      },
-    },
-    orderBy: { name: "asc" },
+    include: { _count: { select: { posts: true } } },
+    orderBy: { createdAt: "desc" },
   });
 }
 
-export async function getAuthorBySlug(slug: string) {
+export async function getAuthorByIdAdmin(id: number) {
   return prisma.author.findUnique({
-    where: { slug },
+    where: { id },
+    include: { _count: { select: { posts: true } } },
+  });
+}
+
+export async function getAuthorsPaginated(page = 1) {
+  const where = { active: true };
+
+  const [authors, total] = await Promise.all([
+    prisma.author.findMany({
+      where,
+      include: {
+        _count: { select: { posts: { where: publishedPostFilter } } },
+        posts: {
+          where: publishedPostFilter,
+          select: {
+            title: true,
+            slug: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: "desc" },
+          take: 3,
+        },
+      },
+      orderBy: { name: "asc" },
+      skip: (page - 1) * AUTHORS_PER_PAGE,
+      take: AUTHORS_PER_PAGE,
+    }),
+    prisma.author.count({ where }),
+  ]);
+
+  return {
+    authors,
+    total,
+    totalPages: Math.ceil(total / AUTHORS_PER_PAGE),
+    page,
+  };
+}
+
+export async function getAllAuthors() {
+  const result = await getAuthorsPaginated(1);
+  return result.authors;
+}
+
+export async function getAuthorBySlug(slug: string) {
+  return prisma.author.findFirst({
+    where: { slug, active: true },
     include: {
       _count: { select: { posts: { where: publishedPostFilter } } },
     },
@@ -234,7 +267,7 @@ export async function getAuthorBySlug(slug: string) {
 export async function getPostsByAuthorSlug(slug: string, page = 1) {
   const where: Prisma.PostWhereInput = {
     published: true,
-    author: { slug },
+    author: { slug, active: true },
   };
 
   const [posts, total] = await Promise.all([

@@ -8,6 +8,7 @@ const links = [
   { href: "/admin/dashboard", label: "Dashboard" },
   { href: "/admin/posts", label: "Posts" },
   { href: "/admin/categories", label: "Categories" },
+  { href: "/admin/authors", label: "Authors" },
 ];
 
 export default function Sidebar() {

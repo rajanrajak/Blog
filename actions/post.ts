@@ -41,6 +41,7 @@ export async function createPostAction(
   revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath("/categories");
+  revalidatePath("/authors");
   revalidatePath("/admin/posts");
   revalidatePath("/admin/dashboard");
   redirect("/admin/posts?toast=created");
@@ -77,6 +78,7 @@ export async function updatePostAction(
   revalidatePath("/blog");
   revalidatePath(`/blog/${parsed.data.slug}`);
   revalidatePath("/categories");
+  revalidatePath("/authors");
   revalidatePath("/admin/posts");
   revalidatePath("/admin/dashboard");
   redirect("/admin/posts?toast=updated");
@@ -92,6 +94,7 @@ export async function deletePostAction(id: number): Promise<ActionState> {
   revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath("/categories");
+  revalidatePath("/authors");
   revalidatePath("/admin/posts");
   revalidatePath("/admin/dashboard");
   return { success: true };
