@@ -1,8 +1,9 @@
-import type { Author, Category, Post, Prompt, AIPlatform } from "@prisma/client";
+import type { Author, Category, Post, Prompt, Tag, AIPlatform } from "@prisma/client";
 
 export type PostWithCategory = Post & {
   category: Category;
   author: Author;
+  tags?: Tag[];
 };
 
 export type PromptWithCategory = Prompt & {
@@ -34,6 +35,12 @@ export type AuthorPublication = {
 
 export type AuthorWithPublications = AuthorWithCount & {
   posts: AuthorPublication[];
+};
+
+export type TagWithCount = Tag & {
+  _count: {
+    posts: number;
+  };
 };
 
 export type ActionState = {

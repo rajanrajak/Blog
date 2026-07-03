@@ -5,6 +5,7 @@ import {
   getAuthorsForSelect,
   getCategoriesForSelect,
   getPostByIdAdmin,
+  getTagsForSelect,
 } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -27,10 +28,11 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
 
   if (Number.isNaN(postId)) notFound();
 
-  const [post, categories, authors] = await Promise.all([
+  const [post, categories, authors, tags] = await Promise.all([
     getPostByIdAdmin(postId),
     getCategoriesForSelect(),
     getAuthorsForSelect(),
+    getTagsForSelect(),
   ]);
 
   if (!post) notFound();
@@ -44,7 +46,7 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
         </p>
       </div>
       <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-        <PostForm categories={categories} authors={authors} post={post} />
+        <PostForm categories={categories} authors={authors} tags={tags} post={post} />
       </div>
     </div>
   );

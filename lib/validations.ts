@@ -49,10 +49,30 @@ export const authorSchema = z.object({
   active: z.coerce.boolean(),
 });
 
+const hexColorRegex = /^#([0-9A-Fa-f]{6})$/;
+
+export const tagSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters."),
+  slug: z
+    .string()
+    .min(2, "Slug must be at least 2 characters.")
+    .regex(slugRegex, "Slug must be lowercase with hyphens only."),
+  description: z.string().optional(),
+  color: z
+    .string()
+    .optional()
+    .refine(
+      (val) => !val?.trim() || hexColorRegex.test(val.trim()),
+      "Color must be a valid hex code (e.g. #6366f1).",
+    ),
+  active: z.coerce.boolean(),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
 export type PostInput = z.infer<typeof postSchema>;
 export type AuthorInput = z.infer<typeof authorSchema>;
+export type TagInput = z.infer<typeof tagSchema>;
 
 export const promptWorkspaceSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters."),

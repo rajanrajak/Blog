@@ -15,6 +15,24 @@ function formatZodErrors(error: {
   };
 }
 
+function parseTagIds(formData: FormData): number[] {
+  return formData
+    .getAll("tagIds")
+    .map((value) => Number(value))
+    .filter((id) => Number.isInteger(id) && id > 0);
+}
+
+function revalidatePostPaths(slug?: string) {
+  revalidatePath("/");
+  revalidatePath("/blog");
+  revalidatePath("/categories");
+  revalidatePath("/authors");
+  revalidatePath("/tags");
+  revalidatePath("/admin/posts");
+  revalidatePath("/admin/dashboard");
+  if (slug) revalidatePath(`/blog/${slug}`);
+}
+
 export async function createPostAction(
   _prevState: ActionState,
   formData: FormData,
@@ -32,18 +50,26 @@ export async function createPostAction(
 
   if (!parsed.success) return formatZodErrors(parsed.error);
 
+  const tagIds = parseTagIds(formData);
+  const { categoryId, authorId, published, ...rest } = parsed.data;
+
   try {
-    await prisma.post.create({ data: parsed.data });
+    await prisma.post.create({
+      data: {
+        ...rest,
+        categoryId,
+        authorId,
+        published,
+        tags: tagIds.length
+          ? { connect: tagIds.map((id) => ({ id })) }
+          : undefined,
+      },
+    });
   } catch {
     return { error: "Failed to create post. Slug may already exist." };
   }
 
-  revalidatePath("/");
-  revalidatePath("/blog");
-  revalidatePath("/categories");
-  revalidatePath("/authors");
-  revalidatePath("/admin/posts");
-  revalidatePath("/admin/dashboard");
+  revalidatePostPaths(parsed.data.slug);
   redirect("/admin/posts?toast=created");
 }
 
@@ -65,22 +91,25 @@ export async function updatePostAction(
 
   if (!parsed.success) return formatZodErrors(parsed.error);
 
+  const tagIds = parseTagIds(formData);
+  const { categoryId, authorId, published, ...rest } = parsed.data;
+
   try {
     await prisma.post.update({
       where: { id },
-      data: parsed.data,
+      data: {
+        ...rest,
+        categoryId,
+        authorId,
+        published,
+        tags: { set: tagIds.map((tagId) => ({ id: tagId })) },
+      },
     });
   } catch {
     return { error: "Failed to update post. Slug may already exist." };
   }
 
-  revalidatePath("/");
-  revalidatePath("/blog");
-  revalidatePath(`/blog/${parsed.data.slug}`);
-  revalidatePath("/categories");
-  revalidatePath("/authors");
-  revalidatePath("/admin/posts");
-  revalidatePath("/admin/dashboard");
+  revalidatePostPaths(parsed.data.slug);
   redirect("/admin/posts?toast=updated");
 }
 
@@ -91,11 +120,6 @@ export async function deletePostAction(id: number): Promise<ActionState> {
     return { error: "Failed to delete post." };
   }
 
-  revalidatePath("/");
-  revalidatePath("/blog");
-  revalidatePath("/categories");
-  revalidatePath("/authors");
-  revalidatePath("/admin/posts");
-  revalidatePath("/admin/dashboard");
+  revalidatePostPaths();
   return { success: true };
 }

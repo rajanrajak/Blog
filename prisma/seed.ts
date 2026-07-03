@@ -2,6 +2,7 @@ import { PrismaClient, AIPlatform } from "@prisma/client";
 import { authors } from "../data/authors";
 import { categories } from "../data/categories";
 import { posts } from "../data/posts";
+import { tags } from "../data/tags";
 
 const prisma = new PrismaClient();
 
@@ -65,11 +66,13 @@ async function main() {
 
   await prisma.prompt.deleteMany();
   await prisma.post.deleteMany();
+  await prisma.tag.deleteMany();
   await prisma.author.deleteMany();
   await prisma.category.deleteMany();
 
   const categoryMap = new Map<string, number>();
   const authorMap = new Map<string, number>();
+  const tagMap = new Map<string, number>();
 
   for (const category of categories) {
     const created = await prisma.category.create({
@@ -94,6 +97,20 @@ async function main() {
     authorMap.set(author.slug, created.id);
   }
 
+  for (const tag of tags) {
+    const created = await prisma.tag.create({
+      data: {
+        name: tag.name,
+        slug: tag.slug,
+        description: tag.description,
+        color: tag.color,
+      },
+    });
+    tagMap.set(tag.slug, created.id);
+  }
+
+  const tagIds = Array.from(tagMap.values());
+
   for (const [index, post] of posts.entries()) {
     const categoryId = categoryMap.get(post.category);
     const author = authors[index % authors.length];
@@ -110,6 +127,12 @@ async function main() {
         published: true,
         categoryId,
         authorId,
+        tags: {
+          connect: [
+            { id: tagIds[index % tagIds.length] },
+            { id: tagIds[(index + 2) % tagIds.length] },
+          ],
+        },
       },
     });
   }
@@ -132,7 +155,7 @@ async function main() {
   }
 
   console.log(
-    `Seeded ${categories.length} categories, ${authors.length} authors, ${posts.length} posts, and ${samplePrompts.length} prompts.`,
+    `Seeded ${categories.length} categories, ${authors.length} authors, ${tags.length} tags, ${posts.length} posts, and ${samplePrompts.length} prompts.`,
   );
 }
 

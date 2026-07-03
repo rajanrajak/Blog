@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import PostFooter from "@/components/PostFooter";
+import TagList from "@/components/TagList";
 import type { PostWithCategory } from "@/types";
 
 interface BlogCardProps {
@@ -37,6 +38,9 @@ export default function BlogCard({ post }: BlogCardProps) {
             {post.title}
           </Link>
         </h2>
+        {post.tags && post.tags.length > 0 && (
+          <TagList tags={post.tags} limit={3} className="mt-2" prefix="" />
+        )}
         <p className="mt-2 flex-1 text-sm leading-relaxed text-gray-600">
           {post.description}
         </p>

@@ -32,6 +32,21 @@ model Author {
   @@index([active])
 }
 
+model Tag {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String   @unique
+  description String?
+  color       String?  @default("#6366f1")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  posts       Post[]
+
+  @@index([active])
+  @@index([name])
+}
+
 model Post {
   id          Int      @id @default(autoincrement())
   title       String
@@ -46,6 +61,7 @@ model Post {
   category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   authorId    Int
   author      Author   @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  tags        Tag[]
 
   @@index([categoryId])
   @@index([authorId])

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AuthorInfo from "@/components/AuthorInfo";
 import BlogCard from "@/components/BlogCard";
+import TagList from "@/components/TagList";
 import { getPostBySlug, getRelatedPosts } from "@/lib/queries";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 
@@ -76,6 +77,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         <div className="mt-5 rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
           <AuthorInfo author={post.author} date={post.createdAt} size="md" />
         </div>
+        {post.tags && post.tags.length > 0 && (
+          <TagList tags={post.tags} className="mt-4" prefix="#" size="md" />
+        )}
       </header>
 
       <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl shadow-md">

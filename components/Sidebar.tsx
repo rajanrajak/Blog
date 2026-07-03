@@ -9,6 +9,7 @@ const links = [
   { href: "/admin/posts", label: "Posts" },
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/authors", label: "Authors" },
+  { href: "/admin/tags", label: "Tags" },
 ];
 
 export default function Sidebar() {

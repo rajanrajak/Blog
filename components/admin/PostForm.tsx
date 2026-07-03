@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { ActionState } from "@/types";
 import { createPostAction, updatePostAction } from "@/actions/post";
+import TagSelector, { type TagOption } from "@/components/admin/TagSelector";
 
 interface CategoryOption {
   id: number;
@@ -17,6 +18,7 @@ interface AuthorOption {
 interface PostFormProps {
   categories: CategoryOption[];
   authors: AuthorOption[];
+  tags: TagOption[];
   post?: {
     id: number;
     title: string;
@@ -27,6 +29,7 @@ interface PostFormProps {
     categoryId: number;
     authorId: number;
     published: boolean;
+    tags?: { id: number }[];
   };
 }
 
@@ -37,7 +40,7 @@ function FieldError({ errors }: { errors?: string[] }) {
   return <p className="mt-1 text-sm text-red-600">{errors[0]}</p>;
 }
 
-export default function PostForm({ categories, authors, post }: PostFormProps) {
+export default function PostForm({ categories, authors, tags, post }: PostFormProps) {
   const action = post
     ? updatePostAction.bind(null, post.id)
     : createPostAction;
@@ -124,6 +127,16 @@ export default function PostForm({ categories, authors, post }: PostFormProps) {
             </a>
           </p>
           <FieldError errors={state.fieldErrors?.authorId} />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label className="block text-sm font-medium text-gray-700">Tags</label>
+          <div className="mt-1">
+            <TagSelector
+              tags={tags}
+              selectedIds={post?.tags?.map((tag) => tag.id) ?? []}
+            />
+          </div>
         </div>
 
         <div className="sm:col-span-2">
