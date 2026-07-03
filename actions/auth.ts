@@ -36,10 +36,9 @@ export async function loginAction(
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24,
   });
 
-  redirect("/admin/dashboard");
+  redirect("/admin/dashboard?auth=1");
 }
 
 export async function logoutAction() {

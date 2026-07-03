@@ -1,5 +1,6 @@
 import Sidebar from "@/components/Sidebar";
 import Toast from "@/components/Toast";
+import AdminTabSession from "@/components/admin/AdminTabSession";
 
 export default function AdminPanelLayout({
   children,
@@ -8,6 +9,7 @@ export default function AdminPanelLayout({
 }) {
   return (
     <div className="flex min-h-[calc(100vh-4rem)] bg-gray-100">
+      <AdminTabSession />
       <Sidebar />
       <div className="flex flex-1 flex-col">
         <Toast />
